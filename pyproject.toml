@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "reconscan"
+version = "0.1.0"
+description = "Pentesting workflow scripts for VulnHub VMs, CTFs, and real-world targets"
+requires-python = ">=3.8"
+dependencies = [
+    "python-libnmap",
+    "pyyaml",
+    "requests",
+    "lxml",
+    "orjson",
+    "xeger",
+    "thefuzz",
+    "colorama",
+]
+
+[project.scripts]
+recon = "reconscan.recon:main"
+precon = "reconscan.precon:main"
+vulnscan = "reconscan.vulnscan:main"
+honeypot = "reconscan.honeypot:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reconscan"]

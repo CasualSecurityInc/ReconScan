@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 #
 #    Vulnerability database query tool for exploitation assistance.
 #    Copyright (C) 2017 RoliSoft <root@rolisoft.net>
@@ -19,11 +18,11 @@ import shutil
 import sqlite3
 import argparse
 import datetime
-import cysimdjson
+import orjson
 from lxml import etree
 from urllib import parse
 from libnmap.parser import NmapParser
-from lib.colors import debug, info, warn, error, fail, tally
+from reconscan.colors import debug, info, warn, error, fail, tally
 
 dumpall = False
 dumpexp = False
@@ -269,14 +268,13 @@ def parse_cve_items(exploits):
 
 	vulns = []
 
-	parser = cysimdjson.JSONParser()
 	entries = None
 
 	for file in sorted(glob.glob('nvd/cve-items-*.json.gz')):
 		info('Parsing file {bgreen}{file}{rst}...')
 
 		with gzip.open(file, 'rb') as f:
-			entries = parser.parse_in_place(f.read()).at_pointer('/CVE_Items')
+			entries = orjson.loads(f.read())['CVE_Items']
 
 		for entry in entries:
 			vuln = {'id': None, 'date': None, 'description': None, 'availability': None, 'affected': [], 'vendor': [], '_exploitdb': [], '_securityfocus': [], '_metasploit': [], '_l337day': []}
@@ -472,7 +470,7 @@ def fuzzy_find_cpe(name, version=None):
 			name = parts[0]
 			version = ''.join(parts[1:])
 
-	name = re.sub('\s\s*', ' ', name.lower()).strip()#
+	name = re.sub(r'\s\s*', ' ', name.lower()).strip()
 
 	if not version:
 		query  = 'select cpe, name, bm25(matchinfo(names, \'pcxnal\'), 1) as rank from names where name match ? and rank > 0 order by rank desc limit 10'
@@ -677,7 +675,7 @@ def process_nmap(file):
 # endregion
 
 
-if __name__ == '__main__':
+def main():
 	if 'COLUMNS' not in os.environ:
 		os.environ['COLUMNS'] = str(shutil.get_terminal_size((80, 20)).columns)
 
@@ -727,3 +725,6 @@ if __name__ == '__main__':
 			get_vulns_cli(cpe)
 
 	conn.close()
+
+if __name__ == '__main__':
+	main()

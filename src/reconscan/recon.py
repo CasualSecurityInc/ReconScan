@@ -17,7 +17,8 @@ import threading
 import subprocess
 import multiprocessing
 from libnmap.parser import NmapParser
-from lib.colors import debug, info, warn, error, fail, e, Style, Fore
+from reconscan.colors import debug, info, warn, error, fail, e, Style, Fore
+from reconscan import data_dir
 
 class ActiveScanner:
 	verbose     = 0
@@ -400,7 +401,7 @@ class ActiveScanner:
 				e('nmap-{port}')
 			),
 			(
-				e('onesixtyone -c data/community -dd -o "{basedir}/{port}_snmp_onesixtyone.txt" {address}'),
+				e('onesixtyone -c ' + os.path.join(data_dir(), 'community') + ' -dd -o "{basedir}/{port}_snmp_onesixtyone.txt" {address}'),
 				e('onesixtyone-{port}')
 			),
 			(
@@ -585,7 +586,7 @@ class ActiveScanner:
 	#endregion
 
 
-if __name__ == '__main__':
+def main():
 	s = ActiveScanner()
 
 	if 'COLUMNS' not in os.environ:
@@ -603,7 +604,7 @@ if __name__ == '__main__':
 	parser.add_argument('-n', '--name', action='store', help='name of the machine to append to the output name')
 	parser.add_argument('-o', '--output', action='store', default='results', help='output directory for the results')
 	parser.add_argument('--nmap', action='store', default='-Pn --min-rate=400 -T4 --script-timeout 10m', help='additional nmap arguments')
-	parser.add_argument('--hydra', action='store', default='-L data/users -P data/passwords -t 16 -f', help='additional hydra arguments')
+	parser.add_argument('--hydra', action='store', default='-L ' + os.path.join(data_dir(), 'users') + ' -P ' + os.path.join(data_dir(), 'passwords') + ' -t 16 -f', help='additional hydra arguments')
 	parser.error = lambda x: fail(x[0].upper() + x[1:])
 	args = parser.parse_args()
 
@@ -626,3 +627,6 @@ if __name__ == '__main__':
 		s.scan_service(args.address, args.port, args.service)
 	else:
 		s.scan_host(args.address)
+
+if __name__ == '__main__':
+	main()

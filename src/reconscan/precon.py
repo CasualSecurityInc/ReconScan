@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 #
 #    Passive network reconnaissance tool for service enumeration.
 #    Copyright (C) 2021 RoliSoft <root@rolisoft.net>
@@ -18,8 +17,17 @@ import argparse
 import configparser
 import multiprocessing
 from lxml import etree
-from distutils.util import strtobool
-from lib.colors import debug, info, warn, error, fail
+from reconscan.colors import debug, info, warn, error, fail
+
+
+def strtobool(val):
+	val = val.strip().lower()
+	if val in ('y', 'yes', 't', 'true', 'on', '1'):
+		return 1
+	elif val in ('n', 'no', 'f', 'false', 'off', '0'):
+		return 0
+	else:
+		raise ValueError(f"invalid truth value {val!r}")
 
 
 # region Base
@@ -772,7 +780,7 @@ class PassiveScanner:
 		return merged
 
 
-if __name__ == '__main__':
+def main():
 	s = PassiveScanner()
 
 	parser = argparse.ArgumentParser(description='Passive network reconnaissance tool for enumerating a host.')
@@ -790,3 +798,6 @@ if __name__ == '__main__':
 	s.verbose  = args.verbose if args.verbose is not None else 0
 
 	s.scan_host(args.address)
+
+if __name__ == '__main__':
+	main()

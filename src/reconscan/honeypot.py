@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 #
 #    Universal honeypot server for scanner testing purposes.
 #    Copyright (C) 2021 RoliSoft <root@rolisoft.net>
@@ -19,7 +18,8 @@ import difflib
 import argparse
 from xeger import Xeger
 from thefuzz import process
-from lib.colors import debug, info, warn, error, fail
+from reconscan import data_dir
+from reconscan.colors import debug, info, warn, error, fail
 
 
 
@@ -29,14 +29,15 @@ class Honeypot:
 	payloads = None
 
 	def load_probes(self):
-		if not os.path.exists('data/service-probes'):
+		probes_file = os.path.join(data_dir(), 'service-probes')
+		if not os.path.exists(probes_file):
 			error('Could not find {bgreen}data/service-probes{rst}.')
 			return False
 
 		self.probes   = {'UDP': {}, 'TCP': {}}
 		self.payloads = {'UDP': {}, 'TCP': {}}
 
-		with open('data/service-probes', 'r') as f:
+		with open(probes_file, 'r') as f:
 			lines = f.readlines()
 			
 			current = None
@@ -80,13 +81,14 @@ class Honeypot:
 
 
 	def load_ports(self):
-		if not os.path.exists('data/port-popularity'):
+		ports_file = os.path.join(data_dir(), 'port-popularity')
+		if not os.path.exists(ports_file):
 			error('Could not find {bgreen}data/port-popularity{rst}.')
 			return False
 
 		self.port_popularity = {}
 
-		with open('data/port-popularity', 'r') as f:
+		with open(ports_file, 'r') as f:
 			data = yaml.load(f, Loader=yaml.BaseLoader)
 			self.port_popularity = {'TCP': data[0]['TCP'], 'UDP': data[1]['UDP']}
 
@@ -309,7 +311,7 @@ class HoneypotServerUDP(asyncio.DatagramProtocol):
 		error('Error on {byellow}udp:{lport}{rst}: {bred}{exc}{rst}')
 
 
-if __name__ == '__main__':
+def main():
 	s = Honeypot()
 
 	parser = argparse.ArgumentParser(description='Universal honeypot server for scanner testing purposes.')
@@ -326,3 +328,7 @@ if __name__ == '__main__':
 	s.load_probes()
 	s.set_ports(args.ports, args.udp_ports, args.top_ports, args.top_udp_ports)
 	s.serve()
+
+
+if __name__ == '__main__':
+	main()
